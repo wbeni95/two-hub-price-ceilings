@@ -1,0 +1,665 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\B}{\mathfrak{B}}
+\newcommand{\lgg}{\log_2}
+\newcommand{\Nvar}{N_{\mathrm{var}}}
+
+\title{Quasi-polynomial ceilings of the two-hub Euclidean-price template\\for arithmetic circuit lower bounds}
+\author{Benjamin Weisz}
+\date{30 November 2026 \\[2pt] \small Version 1.0 (preprint; not peer reviewed; see Section~\ref{sec:status})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two recently announced proofs that $\mathrm{VP}\neq\mathrm{VNP}$ over every field, by Anthropic and by OpenAI, share one
+core argument (in the Anthropic paper, the argument of its ``flat case''): a small circuit writes the coefficient tensor of a graph polynomial as a sum of terms, each of low rank
+across some balanced cut; each term is supplied through two ``hubs'' at sites of a Euclidean price; and the sum is
+paid for by a penalty proportional to the logarithm of the number of terms. We isolate this argument as an explicit
+template and show that it cannot prove more than a quasi-polynomial lower bound. For the $r\times r$ grid state sum
+with $w=\lgg q$ bits per edge, the template proves at most $\lgg R< w\sqrt r<w(w+1)^{1/4}$ with the placement used in
+the OpenAI paper, and at most $\lgg R<w^2+w/5$ with any Euclidean placement (Theorem~\ref{thm:grid}). For every graph with at least 25 vertices and
+maximum degree $\Delta$ and every Euclidean placement it proves at most $\lgg R<2\Delta^2w^2$, hence at most
+$\lgg s<2(\lgg \Nvar)^2$ for circuit size $s$ and $\Nvar$ variables (Theorem~\ref{thm:anygraph}); the same order holds
+when terms are grouped into classes that share hubs and relay indices (Theorem~\ref{thm:relay}). We also show that one
+natural extension of the hub construction to circuits of formal degree one above the target, the ``split-feeding''
+construction, has negative saving for every term split at an interior slot of the grid configuration
+(Theorem~\ref{thm:split}; this does not exclude other treatments of such terms, Remark~\ref{rem:T8not}), and we certify
+negative savings, with exact rational certificates, for the $3\times3$ grid and
+for the complete-network configuration of the Anthropic flat case for $4\le k\le 8$ blocks. A section checks each
+assumption of the template against the exact lemmas of the two papers, with quotations, and lists what the ceilings
+do not cover; in particular they do not cover the non-Euclidean placements and the counting argument of the OpenAI
+paper on Hamiltonian cycles, nor the contracting case of the Anthropic paper. All numerical claims come with scripts
+that use exact rational arithmetic.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+In November 2026 two groups announced proofs that $\mathrm{VP}\neq\mathrm{VNP}$ over every field:
+the Anthropic paper ``VP $\neq$ VNP over every field''~\cite{A} and the OpenAI paper ``Paths, trees and grids separate
+Valiant's hierarchy''~\cite{O1}, with a companion OpenAI paper on Hamiltonian cycles and the permanent~\cite{O2}.
+None of these papers has been peer reviewed. The present note does not depend on their correctness: it studies the
+inequalities their arguments use, taken as given.
+
+The common core is the following. Let $f$ be a polynomial whose monomials take one variable from each of $d$ slots
+(blocks), and let $A(f)$ be its coefficient tensor, one index per slot. A circuit of size $s$ for $f$ gives a
+decomposition $A(f)=\sum_U T_U$ over balanced slot sets $U$, where $T_U$ has matrix rank at most $R=\mathrm{poly}(s,d)$
+across $U\,|\,V\setminus U$ (the depth-reduction argument of~\cite{VSBR}; \cite[Lemma~4.2]{O1}, \cite[Lemma~E.4]{A}).
+A \emph{price} in the sense of Strassen's asymptotic spectrum~\cite{Str88} assigns to a tensor with indices placed at
+sites of a Euclidean space a number that is additive on products, cannot increase under local maps, charges
+$w\cdot(\text{length})$ for a $q$-dimensional wire ($w=\lgg q$), and charges at most a penalty $\delta(S)\lgg L$ for a
+sum of $L$ tensors at the same sites $S$ \cite[Theorem~3.1]{O1}. If $f$ is a state sum on a graph, $A(f)$ is a product
+of equality wires and its price is known exactly. Each $T_U$ is supplied more cheaply by two \emph{hubs}: one site feeds
+the slots of $U$, another feeds the rest, and an $R$-dimensional wire joins them \cite[Lemma~A.3]{A},
+\cite[proof of Lemma~3.2]{O1}. If every term is cheaper than $A(f)$ by more than the penalty, the price of the sum is
+below the price of $A(f)$, a contradiction unless $R$ is large.
+
+The bounds obtained this way are $n^{\Omega((\log n)^{1/12})}$ for the $n\times n$ grid state sum \cite[Theorem~1.1]{O1}
+and $2^{(\log m)^{4/3}/1600^2}$ for the permanent in the ``flat case'' \cite[Theorem~E.11]{A}. The Anthropic paper notes that its bound is
+quasi-polynomial \cite[p.~1]{A}. This note asks how far the template itself can go.
+
+\paragraph{Results.} Section~\ref{sec:template} defines the template precisely. Section~\ref{sec:faith} checks each of
+its assumptions against the exact lemmas of~\cite{A} and~\cite{O1}, with quotations, and states which parts of their
+proofs are covered and which are not. The ceilings are:
+\begin{itemize}[nosep]
+\item Theorem~\ref{thm:grid} (grids): with the orthogonal placement of~\cite{O1}, the template proves at most
+  $\lgg R<w\sqrt r$ on the $r\times r$ grid, and a contradiction needs $r^2<w+1$; with any Euclidean placement it proves
+  at most $\lgg R<w^2+w/5$.
+\item Theorem~\ref{thm:anygraph} (any graph with at least 25 vertices, any placement): $\lgg R<2\Delta^2w^2$, hence
+  $\lgg s<2(\lgg\Nvar)^2$. The averaging step is from \cite[\S1.3]{O2}; we make it explicit, with constants.
+\item Theorem~\ref{thm:relay} (terms grouped into classes with shared hubs, local labels and relayed indices):
+  $\lgg R<1.5\Delta^2w^2+2\sqrt2\,\Delta w$.
+\item Theorem~\ref{thm:split} (split terms): on the grid configuration of~\cite{O1}, the split-feeding construction for a
+  term in which one interior slot is fed from both hubs has no saving at all; exact certificates show the same for every
+  slot of the $3\times3$ grid and of the complete-network configuration of~\cite[Proposition~E.10]{A} with $4\le k\le 8$.
+  Other treatments of such terms are not excluded (Remark~\ref{rem:T8not}).
+\item Remarks~\ref{rem:T4} and~\ref{rem:contracting}: the complete-network route of~\cite{A} is capped by the true
+  complexity of $f_{k,\ell}$ at $2^{(\log m)^2/2+O(\log\log m)}$, and the printed hypotheses of the contracting case
+  of~\cite{A} restrict that route to the order $2^{O((\log m)^2/\log\log m)}$ that the paper states.
+\end{itemize}
+A lower bound of size $2^{\omega(\mathrm{polylog})}$ in the number of variables therefore needs an ingredient outside the
+template.
+
+\paragraph{What this note does not say.} The ceilings are about the template: they do not bound the true circuit
+complexity of any polynomial, and they do not limit other uses of prices. In particular they do not apply to Part~I of
+\cite{O2}, which uses non-Euclidean placements (Hadamard metric cones) and a different target tensor, nor to Part~II of
+\cite{O2}, which claims the much stronger bound $2^{N^{\varepsilon}}$ in characteristics admitting ports
+(``port characteristics'', \cite[Theorem~12.2]{O2}), nor to the contracting case of~\cite{A} beyond Remark~\ref{rem:contracting}.
+
+%======================================================================
+\section{The template}\label{sec:template}
+
+Throughout, $\log$ is $\lgg$ unless stated otherwise.
+
+\paragraph{Graph, slots and terminals.} Let $G=(V,E)$ be a finite loopless multigraph with $d=|V|\ge2$ vertices
+(\emph{slots}), $e=|E|$ edges and maximum degree $\Delta$; let $q\ge2$ and $w=\lgg q$. The state sum
+\[
+Z_{G,q}=\sum_{a\in[q]^E}\ \prod_{v\in V}X_{v,a|_{E(v)}}
+\]
+\cite[(1.1)]{O1} has one table of $q^{\deg v}$ variables per vertex, so its number of variables satisfies
+$\Nvar\ge q^{\Delta}$, i.e.\ $\Delta w\le\lgg\Nvar$. Its coefficient tensor $A(Z_{G,q})$ (one variable per slot) is the
+product of one $q$-dimensional equality wire per edge. Each edge $\epsilon=\{a,b\}$ has two \emph{ends}, the index at
+$a$ and the index at $b$. A \emph{placement} assigns to the $2e$ ends points (\emph{terminals}) of a Euclidean space
+$\R^m$; let $S$ be the set of terminals, $r_\epsilon$ the vector from the terminal of $\epsilon$ at $a$ to the terminal at
+$b$ (for a fixed orientation $a\to b$), and $L=\max_\epsilon|r_\epsilon|$. The \emph{target price} is
+\[
+P=w\sum_{\epsilon\in E}|r_\epsilon| .
+\]
+
+\paragraph{Balanced sets.} $\B$ denotes the balanced slot sets, $\B=\{U\subseteq V: d/3<|U|\le 2d/3\}$ in the
+convention of~\cite{O1} (in~\cite{A}: $d\le3|U|\le2d$); $N(d)=|\B|$. For $U\subseteq V$, $\partial U$ is the set of edges
+with exactly one end in $U$.
+
+\paragraph{Two-hub cost.} For $U\in\B$, points $z_1,z_2\in\R^m$ and $R\ge1$,
+\[
+\mathrm{cost}(U;z_1,z_2;R)=w\!\!\sum_{\text{ends }t\text{ at slots of }U}\!\!|t-z_1|
+\;+\;w\!\!\sum_{\text{ends }t\text{ at slots of }V\setminus U}\!\!|t-z_2|\;+\;|z_1-z_2|\,\lgg R .
+\]
+(Here and below an end is identified with its terminal.) The \emph{saving} is $P-\mathrm{cost}$.
+
+\paragraph{Penalty.} For $N$ terms placed at the same terminals, the summation penalty is $\delta(S)\lgg N$, where
+$\delta(S)$ is the price of sharing one bit among the sites $S$. We use only
+\begin{equation}\label{eq:deltaL}
+\delta(S)\ \ge\ L ,
+\end{equation}
+which holds because $S$ contains both terminals of a longest edge and sharing a bit among $S$ restricts to a wire between
+any two of its sites (Section~\ref{sec:faith}, row F5).
+
+\begin{definition}[Template]\label{def:template}
+Fix $G,q$, a placement, and $R\ge1$. The template \emph{refutes rank $R$} if there are hubs $(z_1^U,z_2^U)$ for every
+$U\in\B$ such that
+\begin{equation}\label{eq:refute}
+\max_{U\in\B}\ \mathrm{cost}(U;z_1^U,z_2^U;R)\;+\;\delta(S)\lgg N(d)\;<\;P .
+\end{equation}
+The template \emph{proves $\lgg R\ge X$} if it refutes every $R$ with $\lgg R<X$.
+\end{definition}
+
+\begin{remark}[Why every balanced set and $N=N(d)$]\label{rem:worstcase}
+The decomposition lemma (\cite[Lemma~4.2]{O1}, \cite[Lemma~E.4]{A}) produces at most one term $T_U$ per balanced set
+$U$, with rank at most $R$ across $U$, and nothing more is known about which terms vanish. An argument that uses the
+decomposition only through this conclusion must therefore succeed when every $U\in\B$ carries a term; since the left
+side of~\eqref{eq:refute} only grows with the family of cuts and with $N$, this is the worst case. Our proofs use only:
+(i) a specific balanced cut carries a term (Theorems~\ref{thm:grid} and~\ref{thm:anygraph}), or every set in a large
+subfamily of $\B$ does (Theorem~\ref{thm:relay});
+(ii) $N\ge 2^{d-1}$ for $d\ge25$ (Lemma~\ref{fact:F1}).
+\end{remark}
+
+If the template proves $\lgg R\ge X$ with $R=C(s+1)(d+1)^2$ as in~\cite[Lemma~4.2]{O1} (we may take $C\ge1$), the
+resulting circuit lower bound is $s\ge 2^X/(C(d+1)^2)-1$. Hence any ceiling $X<X_0$ for the template is a ceiling
+$\lgg s<X_0$ for the circuit bound the template can give.
+
+\begin{lemma}[Counting balanced sets]\label{fact:F1}
+$N(d)<2^d$ for $d\ge1$, and $N(d)\ge2^{d-1}$ for $d\ge25$.
+\end{lemma}
+\begin{proof}
+The empty set is not balanced, so $N(d)<2^d$. The unbalanced sets are those with $|U|\le d/3$ or $|U|>2d/3$; by symmetry
+($U\mapsto V\setminus U$ maps $|U|>2d/3$ into $|U|<d/3$) there are at most $2\sum_{k\le d/3}\binom dk\le 2\cdot2^{dH(1/3)}$
+of them, where $H(1/3)=\lgg3-2/3$. Since $3^{1000}<2^{1585}$ (checked exactly by \texttt{m2\_grid\_ceiling.py}),
+$H(1/3)<1585/1000-2/3=551/600$. Then $2\cdot2^{dH}\le2^{d-1}$ as soon as $d(1-H)\ge2$, i.e.\ $d\ge 2\cdot600/49$, which
+holds for $d\ge25$. The script also checks both inequalities exactly for $2\le d\le600$.
+\end{proof}
+
+\paragraph{The first-order bound.} For a vector $v\neq0$ and any $y$, convexity of the norm gives
+\begin{equation}\label{eq:firstorder}
+|v-y|\ \ge\ \langle \hat v,v-y\rangle=|v|-\langle\hat v,y\rangle ,\qquad \hat v=v/|v| .
+\end{equation}
+
+%======================================================================
+\section{Faithfulness of the template to the two papers}\label{sec:faith}
+
+Sources: \cite{O1} is ``Paths, trees and grids separate Valiant's hierarchy'' (OpenAI, dated November~24, 2026; file
+SHA-256 \texttt{5fb87fe0\ldots db99}), read in full. \cite{A} is ``VP $\neq$ VNP over every field'' (Claude, Anthropic;
+repository commit \texttt{918c8e2}; file SHA-256 \texttt{882f5eef\ldots f97c}); we read \S\S1--2.5, Appendix~A.1--A.3,
+Appendix~E, Theorems~J.3--J.4 and Appendix~K. Quotations are verbatim up to the typesetting of formulas; page numbers
+are those printed in the papers.
+
+\subsection{Assumption by assumption}
+
+\noindent\textbf{F1. Terminals and target price.}
+\emph{Template:} ends at fixed terminals; target price $P=w\sum_\epsilon|r_\epsilon|$.\\
+\emph{OpenAI}, \cite[p.~7]{O1}: ``Give each edge its own coordinate axis in $\R^e$. Place its two endpoint indices at the
+opposite unit vectors on that axis, choosing the signs arbitrarily. Call these $2e$ sites the terminals. The target price
+at the terminals is $H(A(Z_{G,q}))=2ew$, since each of its $e$ wires has length two.'' The price of a wire is fixed by
+\cite[Theorem~3.1(2), p.~6]{O1}: ``Sharing a common $q$-valued label among a finite nonempty set $S$ of sites costs
+$\delta(S)\log q$ \dots\ In particular, $\delta(\{x,y\})$ is the distance between $x$ and $y$.''\\
+\emph{Anthropic}, \cite[p.~36, proof of Proposition~E.10]{A}: ``For $a<b$ we put the end $(a,b)$ at $\frac12 e_a$ and the
+end $(b,a)$ at $-\frac12 e_a$. The ends thus occupy facet centres of the cube $[-\frac12,\frac12]^k$, the two ends of an
+edge have distance $1$, and all positions add up to $0$.'' and \cite[p.~7]{A}: ``A spectral point evaluates a product of
+wires exactly''.\\
+\emph{Difference:} the template allows any Euclidean placement (both papers use one specific placement); this only
+enlarges what the template may try.
+
+\medskip\noindent\textbf{F2. Decomposition into low-rank terms over balanced cuts.}
+\emph{OpenAI}, \cite[Lemma~4.2, p.~8]{O1}: ``Its slot tensor has a decomposition
+$A(f)=\sum_{U\subseteq V,\ d/3<|U|\le2d/3}T_U$, $\mathrm{rank}_{U|V\setminus U}(T_U)\le C(s+1)(d+1)^2$ with an absolute
+constant $C$. In particular there are at most $2^d$ terms.''\\
+\emph{Anthropic}, \cite[Lemma~E.4, p.~33]{A}: ``Then $f=\sum_{S\text{ balanced}}\sum_{j=1}^{L}g_{S,j}h_{S,j}$, where
+$g_{S,j}$ is linear in each block of $S$, $h_{S,j}$ is linear in each block outside $S$, and neither contains other
+variables.'' with ``We call a set $S\subseteq[k]$ \dots\ balanced if $k\le3|S|\le2k$.''; and \cite[Lemma~E.3, p.~33]{A}:
+``If $\mathrm{PERM}_M$ has a circuit over $\mathbf k$ with $L$ gates and $M\ge3k^3\ell2^{k\ell}$, then $f_{k,\ell}$ has one
+with $5L$ gates.''\\
+\emph{Template:} one term per $U\in\B$, rank $\le R$ across $U$.
+
+\medskip\noindent\textbf{F3. Two hubs per term.}
+\emph{OpenAI}, \cite[proof of Lemma~3.2, p.~8]{O1}: ``Put the two supply sites at $z=\lambda a_C/\|a_C\|$ and $0$. A
+single $R$-dimensional equality wire between them supplies the common index $i$.'' and \cite[p.~6]{O1}: ``To deliver an
+index of dimension $q$ from that site to a site at distance $D$, contract it with one end of an equality wire and use the
+other end as the output index. The wire costs $Dw$. We can choose the auxiliary sites for this construction separately
+for each summand.''\\
+\emph{Anthropic}, \cite[Lemma~A.3, p.~19]{A}: ``Then $t$ is a restriction of
+$\prod_{p\in I_1}\langle n_p\rangle_{po_1}\cdot\langle r\rangle_{o_1o_2}\cdot\prod_{p\in I_2}\langle n_p\rangle_{po_2}$''
+and \cite[(2.3), p.~7]{A}: ``$\log\varphi(t)\le\sum_{p\in I_1}d_\varphi(p,o_1)\log n_p+\sum_{p\in I_2}d_\varphi(p,o_2)\log
+n_p+d_\varphi(o_1,o_2)\log r$, where the rank enters only through the last term.''\\
+\emph{Template:} $\mathrm{cost}(U;z_1,z_2;R)$, with hubs chosen freely per term. In \cite{A} the hubs are $\pm o_S$; in
+\cite{O1} they are $z$ and $0$; the template optimizes over all positions.
+
+\medskip\noindent\textbf{F4. Summation penalty.}
+\emph{OpenAI}, \cite[Theorem~3.1(3), p.~6]{O1}: ``For tensors in the same format placed at the same sites $S$, their
+ordinary sum satisfies $H(T_1+\dots+T_L)\le\max_{1\le i\le L}H(T_i)+\delta(S)\log L$.'' and ``Only the common output sites
+enter the sum penalty in Equation (3.1).''\\
+\emph{Anthropic}, \cite[Lemma~E.7, p.~35]{A}: ``Then $\varphi(t)\le J^{g_\varphi(P)}\max_j\varphi(T_j)$ for every spectral
+point $\varphi$ on $V$.'' used in \cite[p.~37]{A}: ``Lemma E.7, with $\mathcal E$ as the set $P$ of the lemma and $J\le2^k$,
+therefore gives $\varphi(T_{k,\ell})\le2^{kg_\varphi(\mathcal E)}\max_S\varphi(T_S)$''. The overview states the same
+trade-off \cite[p.~8]{A}: ``So $\log L$ is large if one spectral point has, for all balanced sets at once, hubs that are
+close to each other while the wires to them are shorter than $f$ by more than the $k$ bits that name a balanced set.''\\
+\emph{Template:} penalty $\delta(S)\lgg N$ with $S$ the terminals; in~\cite{A} the role of $\delta(S)$ is played by the
+scaled exponent $c\,g_\varphi(\mathcal E)$ of the set of all ends.
+
+\medskip\noindent\textbf{F5. The only property of the penalty we use: $\delta(S)\ge L$.}
+\emph{OpenAI:} immediate from F1 (``$\delta(\{x,y\})$ is the distance'') and from the definition of $\delta$ as a Gaussian
+mean width, which is monotone under inclusion \cite[Theorem~3.1(2)]{O1}.\\
+\emph{Anthropic:} \cite[Definition~A.1, p.~19]{A}: ``For $r=1$ the last condition says that $\varphi$ is monotone under
+restriction''. Applying the all-ones functional at every party of $\mathcal E$ other than $u,v$ restricts
+$\langle q\rangle_{\mathcal E}$ to $\langle q\rangle_{uv}$, so $g_\varphi(\mathcal E)\ge d_\varphi(u,v)$ for all
+$u,v\in\mathcal E$; the flat-case positions make $c\,d_\varphi$ equal to the Euclidean distance up to $\delta$
+\cite[p.~36]{A}. The template uses exact Euclidean distances; \cite{A} has them only up to $\delta$, so for \cite{A} our
+ceilings concern the $\delta\to0$ form of its inequalities.
+
+\medskip\noindent\textbf{F6. Every cut and the number of terms.}
+\emph{OpenAI}, \cite[Lemma~3.2, p.~7]{O1}: ``Suppose $A(Z_{G,q})$ lies in the Zariski closure of sums of at most $2^d$
+tensors with the following property. For each summand there is a bipartition of slots $C|V(G)\setminus C$ with
+$|\partial C|\ge b$ across which that summand has matrix rank at most $R$.'' and, in its proof, ``Adding at most $2^d$ of
+them costs at most $O(d\sqrt{\log(2d)})$ above their largest price''.\\
+\emph{Anthropic}, \cite[p.~37]{A}: ``For a circuit with $L$ gates we have, as before, $T_{k,\ell}=\sum_S t_S$ over the at
+most $2^k$ balanced sets''; \cite[p.~33]{A}: ``Some of the products may be zero''.\\
+\emph{Template:} Remark~\ref{rem:worstcase}.
+
+\medskip\noindent\textbf{F7. Regimes of the two papers.}
+\cite[Theorem~4.1, p.~8]{O1}: ``Let $G$ be the $r$-by-$r$ square grid, where $r\ge2$ and $r^2\le(\log q)^{1/3}$. Over
+every field, the state sum $Z_{G,q}$ has degree-component border circuit size at least $q^{\Omega(\sqrt r)}$''.
+\cite[Proposition~E.10, p.~36]{A}: ``In the flat case, for $k\ge2$ and $\ell\ge100\sqrt k$ every circuit over $\mathbf k$
+for $f_{k,\ell}$ has at least $2^{\ell k^{3/2}/16}$ gates.'' \cite[Theorem~E.11, p.~37]{A}: ``In the flat case there is
+$m_0$ such that for $m\ge m_0$ every circuit over $\mathbf k$ for $\mathrm{PERM}_m$ has more than $2^{(\log m)^{4/3}/1600^2}$
+gates.'' The complete network $f_{k,\ell}$ is the state sum of the complete graph $K_k$ with $q=2^\ell$ (so $w=\ell$,
+$\Delta=k-1$) \cite[(2.1), p.~6]{A}. The template places no restriction on $d$ versus $w$.
+
+\subsection{What the ceilings cover and what they do not}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Part of the published arguments & Status here\\
+\midrule
+\cite{O1} Theorem~4.1 (grids) via Lemmas~3.2, 4.2 and (3.1) & Covered: Theorem~\ref{thm:grid} (both the paper's
+placement and any Euclidean placement); Theorems~\ref{thm:anygraph}, \ref{thm:relay}.\\
+\cite{O1} the same route on any graph state sum (trees, expanders, complete graphs) & Covered:
+Theorems~\ref{thm:anygraph}, \ref{thm:relay}.\\
+\cite{O1} Theorems~5.1 and 6.1 (ABPs, formulas, prefix and multi-scale cuts) & Not treated.\\
+\cite{A} flat case, Propositions~E.5, E.10, Theorem~E.11 & Covered by Theorem~\ref{thm:anygraph} with $\Delta=k-1$,
+$w=\ell$, for the exactly Euclidean form of its inequalities (the limit $\delta\to0$ of (E.1), (E.2)); we have not
+written out the error terms for fixed $\delta>0$. The route through $f_{k,\ell}$ is capped unconditionally, and more
+strongly, by Remark~\ref{rem:T4}.\\
+Functional (Boolean-type) extension by split terms (our candidate, not in either paper) & Theorem~\ref{thm:split}: proved
+for the split-feeding construction on grids; certified on the~\cite{A} configuration only for $4\le k\le8$; large $k$
+open; the rank-absorption alternative of Remark~\ref{rem:T8not} is not analysed.\\
+\cite{A} contracting case (Appendices F--K) & Not covered. Remark~\ref{rem:contracting} reads a restriction off the printed
+hypotheses of Lemma~K.3 and Theorem~K.6; this is not a proof about the method.\\
+\cite{O2} Part~I (non-Euclidean placements in Hadamard cones; exterior tensors) & Not covered (our proofs use Euclidean
+geometry and graph-tensor targets).\\
+\cite{O2} Part~II ($2^{N^\varepsilon}$ in characteristics with ports) & Not covered.\\
+Other constructions (more than two supply sites per term, other summation bounds) & Not covered, except the class/relay
+schemes of Theorem~\ref{thm:relay}.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The ceilings hold whether or not the price theorems of~\cite{A,O1} are true: they show that the inequality
+\eqref{eq:refute} fails, a statement about Euclidean geometry and counting only.
+
+%======================================================================
+\section{Grids}\label{sec:grids}
+
+Let $G$ be the $r\times r$ grid, $d=r^2$. The \emph{row cut} $U_{\mathrm{row}}$ consists of the first $\lceil r/2\rceil$
+rows; it is balanced for $r\ge2$ (checked for $2\le r<2000$ by \texttt{m2\_grid\_ceiling.py}; in general
+$d/3<r\lceil r/2\rceil\le 2d/3$) and $|\partial U_{\mathrm{row}}|=r$.
+
+\begin{theorem}[grids]\label{thm:grid}
+Let $G$ be the $r\times r$ grid with $r\ge5$.
+\begin{enumerate}[label=(\alph*)]
+\item For every Euclidean placement, if the template refutes rank $R$ then $\lgg R<w r$ and $r<w+1/r$; hence the
+template proves at most $\lgg R<w^2+w/5$.
+\item For the placement of~\cite{O1} (each edge on its own axis, ends at $\pm u_\epsilon$ with orthonormal
+$u_\epsilon$), if the template refutes rank $R$ then $\lgg R<w\sqrt r$ and $r^2<w+1$; hence it proves at most
+$\lgg R<w\sqrt r<w(w+1)^{1/4}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Fix the term $U=U_{\mathrm{row}}$ and any hubs $z_1,z_2$, $D=|z_1-z_2|$. An edge with both ends on the $U$ side costs
+$w(|t-z_1|+|t'-z_1|)\ge w|t-t'|$ (triangle inequality), and likewise on the other side. A boundary edge with end $t$ on
+the $U$ side costs $w(|t-z_1|+|t'-z_2|)\ge w(|t-t'|-D)$, and at least $0$. So the saving is at most
+$\min\{D(wb-\lgg R),\ wbL\}$ with $b=|\partial U|=r$. Refuting rank $R$ requires saving $>\delta(S)\lgg N(d)>0$, hence
+$\lgg R<wr$, and, by~\eqref{eq:deltaL} and Lemma~\ref{fact:F1} ($d=r^2\ge25$), $wrL>L(r^2-1)$, i.e.\ $r^2-1<wr$. Then
+$r<w+1/r$ and $\lgg R<wr<w^2+w/r\le w^2+w/5$.
+
+(b) Let $a_U$ be the sum of the terminals at slots of $U$; internal edges cancel and $|a_U|^2=|\partial U|=b$
+\cite[(3.3)]{O1}. By~\eqref{eq:firstorder} with $|t|=1$, the saving of the $U$-side ends is at most
+$w\langle a_U,z_1\rangle$ and that of the other side at most $-w\langle a_U,z_2\rangle$, so the saving is at most
+$wD|a_U|-D\lgg R=D(w\sqrt b-\lgg R)$; refuting $R$ requires $\lgg R<w\sqrt b=w\sqrt r$.
+For the exact maximum: an internal edge $\pm u$ fed from one hub $z$ has $|u-z|+|-u-z|\ge2$, its baseline, so it saves
+nothing. The $b$ boundary ends on one side are orthonormal; by convexity and symmetry (permutations of these vectors and
+reflections of their orthogonal complement) $\min_z\sum_{j=1}^b|u_j-z|$ is attained on the line through $\sum_ju_j$, at
+$z=\frac1b\sum_ju_j$, with value $b\sqrt{1-1/b}=\sqrt{b(b-1)}$ (checked exactly by \texttt{ceiling\_arith.py}). So
+each side saves at most $w(b-\sqrt{b(b-1)})\le w$, because $b-1\le\sqrt{b(b-1)}$. The total saving is at most $2w$ for
+every cut. The penalty is at least $2\lgg N(d)\ge2(d-1)$ since $\delta(S)\ge2$. Refuting $R$ therefore requires
+$2w>2(d-1)$, i.e.\ $r^2<w+1$, and then $\lgg R<w\sqrt r<w(w+1)^{1/4}$.
+\end{proof}
+
+\begin{remark}[Numbers]
+For $q=n$ the $n\times n$ grid has $\Nvar\le n^6$ variables, so $w\le\lgg\Nvar$. Theorem~\ref{thm:grid} caps the template at
+$\lgg s<w(w+1)^{1/4}$ (placement of~\cite{O1}) and $\lgg s<w^2+w/5$ (any placement): both are quasi-polynomial in $\Nvar$,
+against $\Theta(w\cdot w^{1/12})$ obtained in~\cite[Theorem~4.1]{O1}. The table in \texttt{out/m2\_grid\_ceiling.txt}
+lists, for $w=2^4,\dots,2^{30}$, the paper's admissible $r$ and $X/w=\sqrt{\lceil r/3\rceil}/2$ (e.g.\ $r=32$,
+$X/w=\sqrt{11}/2$ at $w=2^{30}$) next to the ceilings. For $r\le4$ ($d<25$), part~(a) still gives $\lgg R<wr\le4w$.
+\end{remark}
+
+%======================================================================
+\section{Any graph and any placement}\label{sec:anygraph}
+
+Orient every edge $\epsilon=(a\to b)$ and put $\hat r_\epsilon=r_\epsilon/|r_\epsilon|$ (and $\hat r_\epsilon=0$ if
+$r_\epsilon=0$; such an edge saves $-|y|\le0$ in the proof of Lemma~\ref{lem:saving}). For $C\subseteq V$ with
+indicator $x\in\{0,1\}^V$ set
+\[
+A_C=\sum_{\epsilon=(a\to b)}(x_a-x_b)\,\hat r_\epsilon=\sum_{v\in V}x_v\beta_v,\qquad
+\beta_v=\sum_{\epsilon\text{ out of }v}\hat r_\epsilon-\sum_{\epsilon\text{ into }v}\hat r_\epsilon .
+\]
+Then $|\beta_v|\le\deg v\le\Delta$ and $\sum_v\beta_v=0$.
+
+\begin{lemma}[Saving of one term]\label{lem:saving}
+For every $C\subseteq V$, hubs $z_1,z_2$ with $y=z_2-z_1$, $D=|y|$, the saving of the two-hub construction is at most
+$wF-D\lgg R$, where $F\le D|A_C|$, and $F\le0$ if $D>2L$. In particular a positive saving forces $D\le 2L$ and then
+$F\le 2L|A_C|$.
+\end{lemma}
+\begin{proof}
+Internal edges cannot save (triangle inequality). For a boundary edge let $v_\epsilon$ be the edge vector pointing from
+its end $u$ on the $C$ side to its other end $u'$; then $|u-z_1|+|u'-z_2|\ge|(u'-u)-y|=|v_\epsilon-y|$, so the edge saves
+at most $w(|v_\epsilon|-|v_\epsilon-y|)$. Put $F=\sum_{\epsilon\in\partial C}(|v_\epsilon|-|v_\epsilon-y|)$.
+By~\eqref{eq:firstorder}, $F\le\sum\langle\hat v_\epsilon,y\rangle=\langle A_C,y\rangle\le D|A_C|$, since
+$\sum_{\epsilon\in\partial C}\hat v_\epsilon=A_C$. If $D>2L$, each term satisfies
+$|v_\epsilon|-|v_\epsilon-y|\le2|v_\epsilon|-D<0$.
+\end{proof}
+
+\begin{lemma}[Sampling identity]\label{lem:sampling}
+If $\sum_v\beta_v=0$ and $C$ is a uniformly random $k$-subset of $V$, then
+$\mathbb E\,|\sum_{v\in C}\beta_v|^2=\frac{k(d-k)}{d(d-1)}\sum_v|\beta_v|^2$.
+\end{lemma}
+\begin{proof}
+$\Pr[v\in C]=k/d$ and $\Pr[u,v\in C]=k(k-1)/(d(d-1))$ for $u\ne v$; and $\sum_{u\ne v}\langle\beta_u,\beta_v\rangle=
+-\sum_v|\beta_v|^2$. Combine. (Exact checks for six cases in \texttt{m2prime\_check.py}.)
+\end{proof}
+
+The averaging step below (a random balanced bisection of a centred configuration has first-order gain $O(\sqrt d)$) is
+stated informally in~\cite[\S1.3, p.~4]{O2}: ``In Euclidean space some bisection of any centered set of unit vectors
+gains only $O(\sqrt d)$, by averaging over random bisections.'' Theorem~\ref{thm:anygraph} turns it into an explicit ceiling
+for the template.
+
+\begin{theorem}[any graph, any placement]\label{thm:anygraph}
+Let $G$ have $d\ge25$ vertices and maximum degree $\Delta$, and fix any Euclidean placement. If the template refutes
+rank $R$, then $d-1<4\Delta^2w^2$ and $\lgg R<2\Delta^2w^2$. Consequently the template proves at most
+$\lgg R<2(\lgg\Nvar)^2$, and the circuit bound it yields satisfies $\lgg s<2(\lgg\Nvar)^2$.
+\end{theorem}
+\begin{proof}
+Let $k=\lceil d/2\rceil$ (balanced for $d\ge2$). By Lemma~\ref{lem:sampling},
+$\mathbb E|A_C|^2\le\frac{d^2}{4d(d-1)}\cdot d\Delta^2=\frac{d^2\Delta^2}{4(d-1)}$, so some balanced $C^*$ has
+$|A_{C^*}|\le\Delta d/(2\sqrt{d-1})$. Refuting $R$ requires, for $C^*$ and its hubs, saving
+$>\delta(S)\lgg N(d)\ge L(d-1)$ (by \eqref{eq:deltaL} and Lemma~\ref{fact:F1}). By Lemma~\ref{lem:saving}:
+(i) $wD|A_{C^*}|>D\lgg R$, so $\lgg R<w|A_{C^*}|$; (ii) $2wL|A_{C^*}|>L(d-1)$, so $|A_{C^*}|>(d-1)/(2w)$.
+From (ii), $(d-1)^{3/2}<\Delta wd\le2\Delta w(d-1)$, so $\sqrt{d-1}<2\Delta w$. From (i),
+$\lgg R<w\Delta d/(2\sqrt{d-1})\le w\Delta\sqrt{d-1}<2\Delta^2w^2$. Finally $\Delta w\le\lgg\Nvar$ and
+$s+1\le R$.
+\end{proof}
+
+For $d<25$ the same argument with $N\ge1$ gives only $\lgg R<w|A_C|\le w\cdot|\partial C|\le 12\Delta w$, which is
+polynomial in $\Nvar$.
+
+\subsection{Classes with shared hubs, local labels and relayed indices}
+
+One may try to avoid paying $\delta(S)\lgg N(d)\approx\delta(S)\,d$ for the label $U$: each slot only needs to know
+whether it lies in $U$, and for a single product gate this label is local.
+
+\begin{lemma}[Local-label identity]\label{lem:local}
+For polynomials $P,Q$ in slot variables $x_{v,i}$,
+\[
+A(PQ)=\Bigl(\bigotimes\nolimits_vM_v\Bigr)(\tilde P\otimes\tilde Q),
+\]
+where $\tilde P[j_1,\dots,j_d]$, $j_v\in\{0,1,\dots,n\}$, is the coefficient in $P$ of $\prod_{v:j_v>0}x_{v,j_v}$ ($0$ meaning
+``no variable of slot $v$''), and $M_v$ maps the pair $(j,j')$ to $i$ if $\{j,j'\}=\{i,0\}$ and to the zero vector otherwise.
+\end{lemma}
+\begin{proof}
+A monomial of $PQ$ with exactly one variable from each slot, each to the first power, arises only from pairs of monomials
+of $P$ and $Q$ that contain at most one variable of each slot, to the first power, and that split the slots between them;
+$M_v$ records which factor supplied slot $v$. (Exact checks for 40 random integer cases, including non-multilinear
+monomials, in \texttt{m2pp\_identity.py}.)
+\end{proof}
+
+\begin{definition}[Class/relay schemes]
+The terms $T_U$, $U\in\B$, are grouped into $2^B$ classes, summed with penalty $\delta(S)B$. A class $c$ has hubs
+$z^c_1,z^c_2$ ($D_c=|z^c_1-z^c_2|$) and a fixed assignment $a_c\subseteq V$ of slots to $z^c_1$; its hub wire carries the
+in-class label, the rank index and the relayed indices of the slots in $U\triangle a_c$, so the class costs
+$w\sum_{t}|t-z^c_{h(t)}|+D_c\bigl(\lgg|c|+\lgg R+w\,\mathrm{rel}_c\bigr)$, where $h(t)$ is the hub of $t$'s slot under
+$a_c$ and $\mathrm{rel}_c=\max_{U\in c}\sum_{v\in U\triangle a_c}\deg v$. Singleton classes give the template of
+Definition~\ref{def:template}.
+\end{definition}
+
+\begin{theorem}[classes and relays]\label{thm:relay}
+For every graph with $d\ge2$ vertices and maximum degree $\Delta$, every Euclidean placement and every class/relay scheme,
+refuting rank $R$ requires
+\[
+d-\lgg(2d+2)<\frac{3w\Delta d}{\sqrt{2(d-1)}}\qquad\text{and}\qquad \lgg R<\frac{w\Delta d}{\sqrt{2(d-1)}} .
+\]
+Consequently $d<4.5\Delta^2w^2+9\sqrt2\,\Delta w+10$ and $\lgg R<1.5\Delta^2w^2+2\sqrt2\,\Delta w$, so again
+$\lgg s<1.5(\lgg\Nvar)^2+2\sqrt2\lgg\Nvar$.
+\end{theorem}
+\begin{proof}
+\emph{Per-class requirement.} Every class must save more than the penalty:
+$w\,\mathrm{gain}_c-D_cw\,\mathrm{rel}_c>D_c(\lgg|c|+\lgg R)+\delta(S)B$, where, as in Lemma~\ref{lem:saving},
+$\mathrm{gain}_c\le D_c|A_{a_c}|$, and $\mathrm{gain}_c\le0$ unless $D_c\le2L$.
+\emph{Every member is constrained.} For $U\in c$, $|A_{a_c}-A_U|\le\sum_{v\in U\triangle a_c}|\beta_v|\le\mathrm{rel}_c$, so
+$wD_c|A_U|>D_c(\lgg|c|+\lgg R)+\delta(S)B$. Hence (a) $w|A_U|>\lgg|c|+\lgg R$, and (b) $wD_c|A_U|>\delta(S)B\ge LB$; with
+$D_c\le2L$, (b) gives $B<2w|A_U|$.
+\emph{Counting.} Let $L_\tau=\{U\in\B:|A_U|\le\tau\}$. Every $U\in L_\tau$ lies in a class $c$ with $|c|<2^{w\tau}$ by (a),
+and $2^B<2^{2w\tau}$ by (b) (if $L_\tau\ne\emptyset$). So $|L_\tau|<2^{3w\tau}$.
+\emph{Markov.} For a uniformly random $\lceil d/2\rceil$-set, $\mathbb E|A_U|^2\le\mu=d^2\Delta^2/(4(d-1))$
+(Lemma~\ref{lem:sampling}); so at least half of the $\lceil d/2\rceil$-sets lie in $L_\tau$ for
+$\tau=\sqrt{2\mu}=\Delta d/\sqrt{2(d-1)}$, and $|L_\tau|\ge\binom d{\lceil d/2\rceil}/2\ge2^d/(2d+2)$ (the middle binomial
+coefficient is the largest of $d+1$; checked for $d\le3000$ by \texttt{ceiling\_arith.py}). Comparing,
+$d-\lgg(2d+2)<3w\tau$, the first inequality; (a) for any $U\in L_\tau$ gives the second.
+
+\emph{Explicit form.} Put $t=\sqrt{d-1}\ge1$ and $\alpha=3w\Delta/\sqrt2$, so $3w\tau=\alpha(t+1/t)\le\alpha(t+1)$. The
+function $\varphi(t)=2t+1-\lgg(2t^2+4)$ satisfies $\varphi(1)=3-\lgg6>0$ and
+$\varphi'(t)\ge2-1/(\sqrt2\ln2)>0$ (because $4t/(2t^2+4)\le1/\sqrt2$ and $\ln2>1/(2\sqrt2)$; both checked exactly by
+\texttt{ceiling\_arith.py}), so $\lgg(2d+2)=\lgg(2t^2+4)\le2t+1$. Then $t^2-2t<\alpha(t+1)$, whence
+$t<\frac{(2+\alpha)+\sqrt{(2+\alpha)^2+4\alpha}}2<\alpha+3$, i.e.\ $d-1<(\alpha+3)^2=4.5\Delta^2w^2+9\sqrt2\Delta w+9$.
+And $\lgg R<w\tau=\frac{w\Delta}{\sqrt2}(t+1/t)\le\frac{w\Delta}{\sqrt2}(t+1)<\frac{w\Delta}{\sqrt2}(\alpha+4)
+=1.5\Delta^2w^2+2\sqrt2\Delta w$.
+\end{proof}
+
+\begin{remark}[Certified small instances]\label{rem:small}
+For the orthogonal placement on the $3\times3$ and $4\times4$ grids, $|A_U|^2=|\partial U|$ exactly, and the necessary
+condition $|L_\tau|<2^{3w\tau}$ for all $\tau$ requires $w^2>1.0159$ ($3\times3$; a certified lower bound obtained from
+$\lgg|L_\tau|>8$ at $|\partial U|=7$; the exact threshold is about $1.035$, at $|\partial U|=6$) and $w^2>1.9798$
+($4\times4$; a certified lower bound obtained from $\lgg|L_\tau|>14$ at $|\partial U|=11$; the exact threshold is about
+$2.005$, at $|\partial U|=12$), by exact counts over all 336, resp.\ 51766, balanced sets
+(\texttt{hubtests.py}, jobs \texttt{t7\_3}, \texttt{t7\_4}). Over all 336 balanced cuts of the $3\times3$ grid the maximum saving, in units of
+$w$ and with the hub wire omitted (exact certificate, Section~\ref{sec:comp}), is $1.0217494\ldots\le2$, in line with Theorem~\ref{thm:grid}(b).
+\end{remark}
+
+%======================================================================
+\section{Split terms}\label{sec:split}
+
+The measure $A(\cdot)$ sees only the part of a polynomial with one variable per slot. A circuit that agrees with $f$ only
+on $\{0,1\}^n$ (the Boolean setting over $\mathbb F_2$) may compute any $g=f+\sum_i(x_i^2-x_i)h_i$, whose slot-linear part need not be that of $f$; this gap between
+syntactic and functional computation is discussed in~\cite[\S1.2]{FKS} and, for these proofs, in~\cite[\S2.5]{A}. For
+example, squaring every variable of one slot of $f$ gives formal degree $\deg f+1$ and slot-linear part $0$. A natural repair uses multilinearization: for $g$ with homogeneous parts $g_i$, put
+$\mathcal E(g)=\sum_i\mathrm{BL}(\mathrm{ML}(g_i))$, where $\mathrm{ML}$ replaces every $x^a$ ($a\ge1$) by $x$ and
+$\mathrm{BL}$ keeps the monomials with exactly one variable per slot. If $f$ is slot-linear and $g=f$ on $\{0,1\}^n$,
+then $\mathrm{ML}(g)=f$ by uniqueness of multilinear interpolation on the cube, hence $\mathcal E(g)=\mathrm{BL}(f)=f$.
+
+Applying the decomposition $[g]_{d+1}=\sum_vQ_vP_v$ of~\cite[Lemma~4.2]{O1} to a circuit of formal degree $d+1$, a term
+contributing to $\mathcal E$ may contain the same variable $x_{s,\rho}$ in both factors. Call such a term \emph{split at
+$s$}. In the two-hub construction the index $\rho$ of slot $s$ is then supplied by both hubs and identified at the
+terminals of $s$ (a local diagonal map). We call this the \emph{split-feeding construction}: each terminal $t$ of $s$
+costs $w(|t-z_1|+|t-z_2|)$, against the baseline $w|t|$ of the placement of~\cite{O1}.
+
+\begin{theorem}[split terms]\label{thm:split}
+On the $r\times r$ grid ($r\ge3$) with the placement of~\cite{O1}, let $s$ be an interior slot (degree $4$). For every
+assignment of the other slots to the two hubs and every position of the hubs, the split-feeding construction for a term
+split at $s$ saves at most $w(2-\sqrt6)<0$, even before the hub wire is paid.
+\end{theorem}
+\begin{proof}
+Let $t$ be a terminal of $s$, on the edge whose other end $t'$ belongs to a slot fed from hub $z_a$. The edge costs
+$w(|t-z_1|+|t-z_2|+|t'-z_a|)\ge w(2+|t-z_{3-a}|)$, since $|t-z_a|+|t'-z_a|\ge|t-t'|=2$, its baseline. So the four
+edges at $s$ save nothing and lose $w\sum|t-z_{3-a(t)}|$. Group the four terminals of $s$ by the hub in this loss:
+$k_1+k_2=4$. The terminals are orthonormal, so the loss is at least
+$w(\sqrt{k_1(k_1-1)}+\sqrt{k_2(k_2-1)})\ge w\sqrt6$ (the minima from the proof of Theorem~\ref{thm:grid}(b); the values for
+$(4,0)$, $(3,1)$, $(2,2)$ are $\sqrt{12}$, $\sqrt6$, $2\sqrt2$). All other edges save at most $w$ per hub, as in the proof
+of Theorem~\ref{thm:grid}(b). Hence the saving is at most $w(2-\sqrt6)$. (The exact comparisons are in
+\texttt{ceiling\_arith.py}; for slots of degree $3$ the split $(2,1)$ gives only $\sqrt2$, so degree-$3$ slots are not
+covered by this argument.)
+\end{proof}
+
+\paragraph{Certified checks.} With the exact certificate tool of Section~\ref{sec:comp}, the maximum saving of the
+split-feeding construction (hub wire omitted, i.e.\ an upper bound) is certified negative:
+\begin{itemize}[nosep]
+\item $3\times3$ grid, every slot $s$ (corners, edge slots, centre) and every one of the 336 balanced cuts: maximum
+certified upper bounds $-1.1195$ (corners), $-2.1774$ (edge slots), $-3.2287$ (centre), in units of $w$.
+\item The complete-network configuration of~\cite[Proposition~E.10]{A} (ends of edge $ab$ at $\pm\frac12e_a$, baseline
+$\frac12$ per end), $k=4,\dots,8$, every slot and every balanced cut ($k\le3|S|\le2k$): every slot has negative maximum;
+the worst values are $-0.5115$ ($k=4$), $-0.7776$ ($5$), $-1.0103$ ($6$), $-1.6715$ ($7$), $-1.9051$ ($8$).
+\end{itemize}
+For large $k$ in the configuration of~\cite{A} we have no proof; the unsplit saving there grows linearly in $k$, and the
+loss of a split slot also grows, so the sign for large $k$ is open.
+
+\begin{remark}[What Theorem~\ref{thm:split} does not show]\label{rem:T8not}
+Theorem~\ref{thm:split} concerns the split-feeding construction only. A term split at $s$ also has rank at most
+$q^{\deg s}R$ across the ordinary cut $(U\cup\{s\})\,|\,(V\setminus U\setminus\{s\})$: fixing the index of slot $s$ leaves
+a tensor of rank at most $R$, and there are $q^{\deg s}$ index values. So the unsplit construction of
+Definition~\ref{def:template} applies to it with $\lgg R$ replaced by $\lgg R+w\deg s$. In the regime of~\cite{O1} this
+loses $w\deg s$ per split slot against a provable value of order $w\sqrt b$, so it does not by itself defeat the
+argument. We have not analysed this alternative (the balance of the modified cuts and the number of terms change), and we
+make no claim that the functional extension fails.
+\end{remark}
+
+%======================================================================
+\section{Two remarks on the Anthropic routes}\label{sec:remarks}
+
+\begin{remark}[The complete-network route]\label{rem:T4}
+In the flat case of~\cite{A}, a lower bound $B$ for $f_{k,\ell}$ yields $B/5$ for $\mathrm{PERM}_M$ when
+$M\ge3k^3\ell2^{k\ell}$ \cite[Lemma~E.3]{A} ($M=m$ in the notation of the introduction). Since $f_{k,\ell}=\sum_\sigma\prod_ax_{a,\sigma_a}$ has $2^{\ell k(k-1)/2}$ terms
+of degree $k$ and $k2^{\ell(k-1)}$ variables, it has a circuit of size at most $k2^{\ell(k-1)}+k2^{\ell k(k-1)/2}$, and no
+valid lower bound exceeds this. With $k\ell\le\lgg M$ and $k\le\lgg M$, $\ell k(k-1)/2\le(k\ell)k/2\le(\lgg M)^2/2$, so
+the route gives at most $2^{(\lgg M)^2/2+O(\log\log M)}$ for the permanent. This is elementary; the paper notes that
+``there is still plenty of room to tighten the bounds'' \cite[p.~1]{A}. The flat-case bound $\ell k^{3/2}/16$ of
+Proposition~E.10 compares with the true exponent at most $\ell k(k-1)/2+O(\log k)$.
+\end{remark}
+
+\begin{remark}[The contracting case, read off the printed hypotheses]\label{rem:contracting}
+The contracting-case bound \cite[Theorem~K.7]{A} combines Lemma~K.3 and Theorem~K.6, which are stated only under the
+hypothesis \cite[pp.~56, 58]{A} ``for all integers $a\ge0$ and $v\ge v_0$ with $(\lg v)^{Ca}\le v$'' (Lemma~K.3, with
+$m\ge v^{B_0}$) and ``for all integers $a\ge0$ and $v\ge v_1$ with $(\lg v)^{Ca}\le v$'' (Theorem~K.6). To exclude a
+circuit with $L$ gates by applying these two statements as printed one needs $L\le v^a$ with $v\le m^{1/B_0}$ and
+$a\le\lgg v/(C\lgg\lgg v)$, so $L\le2^{(\lgg v)^2/(C\lgg\lgg v)}=2^{O((\log m)^2/\log\log m)}$, the order of
+Theorem~K.7 itself. The authors say the same \cite[p.~10]{A}: ``the cutting theorem (thm\_cut) then cuts $O(\alpha)$ times
+in succession, each time at the cost of a power of $\log v$; this is the condition $(\log v)^{O(a)}\le v$, which limits
+the bound in this case''; the corresponding hypotheses appear in Theorem~J.3 (``$4\lg\tau\le(\lg v)^2$'', p.~53) and
+Theorem~J.4 (``$(\lg v)^{C_{\mathrm{cut}}\alpha}\le v$'', p.~54). This remark is a reading of hypotheses, not a theorem
+about the method: we do not show that these hypotheses are necessary, and we do not address whether a different
+cutting, naming or composition scheme would avoid them.
+\end{remark}
+
+%======================================================================
+\section{Computations}\label{sec:comp}
+
+All scripts are in \texttt{code/} and write their output to the file named on the command line; outputs are in
+\texttt{out/}. Integers and Python \texttt{Fraction}s decide every assertion; floating point appears only in printed
+approximations and, in \texttt{hubcert.py}, in the search for candidate points.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Script & What it checks exactly\\
+\midrule
+\texttt{m2\_grid\_ceiling.py} & Lemma~\ref{fact:F1} for $2\le d\le600$ and $3^{1000}<2^{1585}$; balance of the row cut for
+$2\le r<2000$; the table of admissible $r$ and ceilings for $w=2^4,\dots,2^{30}$.\\
+\texttt{m2prime\_check.py} & Lemma~\ref{lem:sampling} (6 cases, all subsets enumerated); the bound
+$\min_C|A_C|^2\le\Delta^2d^2/(4(d-1))$ on 4 random graphs; the final inequalities of Theorem~\ref{thm:anygraph} on a grid of
+$(\Delta,w)$.\\
+\texttt{m2pp\_identity.py} & Lemma~\ref{lem:local} on 40 random integer cases.\\
+\texttt{hubcert.py} & Certified bounds for $\min_{z_1,z_2}\sum_tc_t|p_t-z_{h(t)}|+\kappa|z_1-z_2|$: a rational
+dual certificate ($y_t$ with $|y_t|^2\le1$ and exact balance $\sum_{h(t)=1}c_ty_t=\kappa y_0$,
+$\sum_{h(t)=2}c_ty_t=-\kappa y_0$) gives the lower bound $\sum_tc_t\langle y_t,p_t\rangle$; a rational primal point with
+square roots rounded up gives the upper bound.\\
+\texttt{hubtests.py} & Uses \texttt{hubcert.py}: the saving of every balanced cut of the $3\times3$ grid (job \texttt{ti});
+the counts of Remark~\ref{rem:small} (jobs \texttt{t7\_3}, \texttt{t7\_4}); the split checks of
+Section~\ref{sec:split} (jobs \texttt{grid3}, \texttt{knet4}--\texttt{knet8}).\\
+\texttt{ceiling\_arith.py} & The orthonormal minimum $\sqrt{k(k-1)}$ ($k\le12$); the constants of Theorem~\ref{thm:split}; the
+binomial bound ($d\le3000$) and the function $\varphi$ of Theorem~\ref{thm:relay}.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Every certified upper bound reported in Section~\ref{sec:split} is a rational number whose exact value is recomputed and
+compared in exact arithmetic; the maximal gap between certified upper and lower bounds is reported in the output
+(e.g.\ $3.6\cdot10^{-8}$ for the job \texttt{ti}). An earlier version of the certificate tool produced valid but weak
+certificates for $k=4,5,6$ (dual vectors set to zero for terms located exactly at a hub); the version shipped here
+balances through those terms. Running \texttt{python hubtests.py out.txt ti t7\_3 t7\_4 grid3 knet4 knet5 knet6 knet7
+knet8} takes a few minutes on a desktop computer and needs \texttt{numpy} and \texttt{scipy} for the search. The
+SHA-256 hashes of all scripts and outputs are listed in \texttt{MANIFEST\_SHA256.txt}.
+
+%======================================================================
+\section{Related work and novelty}\label{sec:novelty}
+
+The closest works, and how much of each we read:
+\begin{itemize}[nosep]
+\item \cite{O1}, read in full. It proves the grid bound by Lemmas~3.2, 4.2 and (3.1); we found no statement in it of a
+limitation of this route other than the regime $d\le w^{1/3}$ of Lemma~3.2.
+\item \cite{O2}, pages 1--12 and the statements of Corollary~3.2 and Theorem~12.2. Its introduction contains the averaging
+observation used in Theorem~\ref{thm:anygraph} (quoted in Section~\ref{sec:anygraph}), immediately before explaining how
+its Part~I obtains larger gains outside Euclidean space.
+\item \cite{A}, Sections 1--2, Appendix~A.1--A.3, Appendix~E, Theorems~J.3--J.4 and Appendix~K. It notes that its bound
+is quasi-polynomial and identifies the hypothesis that limits the contracting case (Remark~\ref{rem:contracting}).
+\item \cite{O3}, the source of the Euclidean price theorem used in~\cite{O1} (Theorem~3.1 there), read only at keyword
+level; we found no statement of a limitation of the kind proved here.
+\end{itemize}
+We also looked, on 29 November 2026, for discussions of the limits of these arguments in three issues (\#55, \#57,
+\#63) of the Anthropic repository, in the ECCC listing (reports TR26-314 to TR26-353), and in the blog posts of L.~Fortnow (24 November 2026) and S.~Aaronson (24--25 November 2026); we found
+none. This was a listing-level search, not a full reading.
+
+In \cite{O1}, which we read in full, and in the parts of \cite{O2} and \cite{A} listed above, we did not find the
+explicit ceilings of Theorems~\ref{thm:grid}--\ref{thm:relay} (with their constants
+and the class/relay generalisation) or the split-term statement of Theorem~\ref{thm:split}. The averaging step of
+Theorem~\ref{thm:anygraph} is in~\cite{O2}; Remark~\ref{rem:T4} is elementary; Remark~\ref{rem:contracting} restates a limitation
+the authors of~\cite{A} identify themselves. We make no further novelty claim. The arguments are short and specialists
+may regard them as routine once the template is fixed; their purpose is to record exactly which inequality caps the
+template.
+
+%======================================================================
+\section{Status and how this note was made}\label{sec:status}
+
+This work is directed by Benjamin Weisz, who sets its goals, decides on publication and is responsible for its content.
+Nearly all of the text, proofs and code were produced by an AI system (Claude, by Anthropic) working under that
+direction; the proofs were written and checked by AI agents, and the computations were run and repeated with the
+scripts listed in Section~\ref{sec:comp}. \textbf{This note has not been peer reviewed, and no human has checked it yet};
+the author does not count himself as a reviewer. Note also that one of the two papers studied here~\cite{A} was itself
+produced by an AI model of the same family; neither~\cite{A} nor~\cite{O1,O2} has been peer reviewed. The statements here
+do not depend on the correctness of those papers (Section~\ref{sec:faith}).
+
+\begin{thebibliography}{9}
+\bibitem{A} Claude (Anthropic), \emph{VP $\neq$ VNP over every field}, 70 pp., November 2026; repository
+\url{https://github.com/anthropics/formal-math}, folder \texttt{vp-vnp}, commit \texttt{918c8e2} (2026-11-23).
+Announced, not peer reviewed.
+\bibitem{O1} OpenAI, \emph{Paths, trees and grids separate Valiant's hierarchy}, 21 pp., November 24, 2026; repository
+\url{https://github.com/openai/math}, family 379. Announced, not peer reviewed.
+\bibitem{O2} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, 80 pp., November 24, 2026;
+repository \url{https://github.com/openai/math}, family 379. Announced, not peer reviewed.
+\bibitem{O3} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 86 pp., November 24, 2026;
+repository \url{https://github.com/openai/math}, family 379. Announced, not peer reviewed.
+\bibitem{Str88} V.~Strassen, The asymptotic spectrum of tensors, \emph{J. reine angew. Math.} 384 (1988), 102--152.
+\bibitem{VSBR} L.~G.~Valiant, S.~Skyum, S.~Berkowitz and C.~Rackoff, Fast parallel computation of polynomials using few
+processors, \emph{SIAM J. Comput.} 12(4) (1983), 641--644.
+\bibitem{FKS} M.~A.~Forbes, M.~Kumar and R.~Saptharishi, Functional lower bounds for arithmetic circuits and connections
+to Boolean circuit complexity, in \emph{31st Computational Complexity Conference (CCC 2016)}; arXiv:1605.04207.
+\end{thebibliography}
+
+\end{document}

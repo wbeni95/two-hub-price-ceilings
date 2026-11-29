@@ -1,0 +1,79 @@
+T-i GRID 3x3: 336 balanced cuts; max over cuts of certified max-gain UB = 1.021749414 (exact 58492165242275511262674931072572307330998851494391477494068999483/57247074918295430645210196289055033612283547020608500000000000000) at U=[1, 3, 5, 7]; feasible LB there 1.021749414; max UB-LB gap 3.60e-08; UB <= 2: True
+T-ii GRID 3x3: d=9, e=12, Delta=4, balanced cuts=336, min boundary=3
+   b=3: |L|=4, log2|L| in (1,2], w_needed^2 in (0.0370,0.1481]
+   b=4: |L|=32, log2|L| in (4,5], w_needed^2 in (0.4444,0.6944]
+   b=5: |L|=80, log2|L| in (6,7], w_needed^2 in (0.8000,1.0889]
+   b=6: |L|=178, log2|L| in (7,8], w_needed^2 in (0.9074,1.1852]
+   b=7: |L|=262, log2|L| in (8,9], w_needed^2 in (1.0159,1.2857]
+   b=8: |L|=298, log2|L| in (8,9], w_needed^2 in (0.8889,1.1250]
+   b=9: |L|=326, log2|L| in (8,9], w_needed^2 in (0.7901,1.0000]
+   b=10: |L|=334, log2|L| in (8,9], w_needed^2 in (0.7111,0.9000]
+   b=12: |L|=336, log2|L| in (8,9], w_needed^2 in (0.5926,0.7500]
+   Theorem 3 necessary condition for a contradiction: w^2 > 1.0159 (certified lower end; upper end 1.2857); analytic Theorem 3 bound d - log2(2d+2) < 3 w Delta d / sqrt(2(d-1))
+T-ii GRID 4x4: d=16, e=24, Delta=4, balanced cuts=51766, min boundary=4
+   b=4: |L|=4, log2|L| in (1,2], w_needed^2 in (0.0278,0.1111]
+   b=5: |L|=52, log2|L| in (5,6], w_needed^2 in (0.5556,0.8000]
+   b=6: |L|=188, log2|L| in (7,8], w_needed^2 in (0.9074,1.1852]
+   b=7: |L|=604, log2|L| in (9,10], w_needed^2 in (1.2857,1.5873]
+   b=8: |L|=1918, log2|L| in (10,11], w_needed^2 in (1.3889,1.6806]
+   b=9: |L|=4814, log2|L| in (12,13], w_needed^2 in (1.7778,2.0864]
+   b=10: |L|=9646, log2|L| in (13,14], w_needed^2 in (1.8778,2.1778]
+   b=11: |L|=17262, log2|L| in (14,15], w_needed^2 in (1.9798,2.2727]
+   b=12: |L|=26878, log2|L| in (14,15], w_needed^2 in (1.8148,2.0833]
+   b=13: |L|=35694, log2|L| in (15,16], w_needed^2 in (1.9231,2.1880]
+   b=14: |L|=42438, log2|L| in (15,16], w_needed^2 in (1.7857,2.0317]
+   b=15: |L|=47094, log2|L| in (15,16], w_needed^2 in (1.6667,1.8963]
+   b=16: |L|=49644, log2|L| in (15,16], w_needed^2 in (1.5625,1.7778]
+   b=17: |L|=50844, log2|L| in (15,16], w_needed^2 in (1.4706,1.6732]
+   b=18: |L|=51428, log2|L| in (15,16], w_needed^2 in (1.3889,1.5802]
+   b=19: |L|=51652, log2|L| in (15,16], w_needed^2 in (1.3158,1.4971]
+   b=20: |L|=51724, log2|L| in (15,16], w_needed^2 in (1.2500,1.4222]
+   b=21: |L|=51756, log2|L| in (15,16], w_needed^2 in (1.1905,1.3545]
+   b=22: |L|=51764, log2|L| in (15,16], w_needed^2 in (1.1364,1.2929]
+   b=24: |L|=51766, log2|L| in (15,16], w_needed^2 in (1.0417,1.1852]
+   Theorem 3 necessary condition for a contradiction: w^2 > 1.9798 (certified lower end; upper end 2.2727); analytic Theorem 3 bound d - log2(2d+2) < 3 w Delta d / sqrt(2(d-1))
+T-iii grid3: d=9, ends=24, balanced cuts=336 (openai rule)
+   split slot 0: max over cuts of certified UB = -1.119498767 at U=[1, 3, 5, 7] (feasible value -1.119498767); dead (UB <= 0): True
+   split slot 1: max over cuts of certified UB = -2.177428941 at U=[1, 3, 5, 7] (feasible value -2.177428941); dead (UB <= 0): True
+   split slot 2: max over cuts of certified UB = -1.119498767 at U=[0, 4, 6, 8] (feasible value -1.119498767); dead (UB <= 0): True
+   split slot 3: max over cuts of certified UB = -2.177428941 at U=[0, 2, 4, 6, 8] (feasible value -2.177428941); dead (UB <= 0): True
+   split slot 4: max over cuts of certified UB = -3.228662655 at U=[1, 3, 5, 7] (feasible value -3.228662655); dead (UB <= 0): True
+   split slot 5: max over cuts of certified UB = -2.177428941 at U=[1, 3, 5, 7] (feasible value -2.177428941); dead (UB <= 0): True
+   split slot 6: max over cuts of certified UB = -1.119498767 at U=[0, 2, 4, 8] (feasible value -1.119498767); dead (UB <= 0): True
+   split slot 7: max over cuts of certified UB = -2.177428941 at U=[0, 2, 4, 6, 8] (feasible value -2.177428941); dead (UB <= 0): True
+   split slot 8: max over cuts of certified UB = -1.119498767 at U=[1, 3, 5, 7] (feasible value -1.119498767); dead (UB <= 0): True
+T-iii knet4: d=4, ends=12, balanced cuts=6 (anthropic rule)
+   split slot 0: max over cuts of certified UB = -0.722301882 at U=[2, 3] (feasible value -0.727725483); dead (UB <= 0): True
+   split slot 1: max over cuts of certified UB = -0.511533962 at U=[2, 3] (feasible value -0.517494237); dead (UB <= 0): True
+   split slot 2: max over cuts of certified UB = -0.512289712 at U=[1, 3] (feasible value -0.512289781); dead (UB <= 0): True
+   split slot 3: max over cuts of certified UB = -0.512289713 at U=[1, 2] (feasible value -0.512289781); dead (UB <= 0): True
+T-iii knet5: d=5, ends=20, balanced cuts=20 (anthropic rule)
+   split slot 0: max over cuts of certified UB = -0.922190262 at U=[2, 3, 4] (feasible value -0.928828450); dead (UB <= 0): True
+   split slot 1: max over cuts of certified UB = -0.777599953 at U=[2, 3, 4] (feasible value -0.784587830); dead (UB <= 0): True
+   split slot 2: max over cuts of certified UB = -0.778174555 at U=[0, 2] (feasible value -0.778174602); dead (UB <= 0): True
+   split slot 3: max over cuts of certified UB = -0.778174555 at U=[0, 3] (feasible value -0.778174603); dead (UB <= 0): True
+   split slot 4: max over cuts of certified UB = -0.778174550 at U=[1, 2, 3] (feasible value -0.778174603); dead (UB <= 0): True
+T-iii knet6: d=6, ends=30, balanced cuts=50 (anthropic rule)
+   split slot 0: max over cuts of certified UB = -1.121793769 at U=[2, 3, 4, 5] (feasible value -1.129495531); dead (UB <= 0): True
+   split slot 1: max over cuts of certified UB = -1.010331251 at U=[0, 1] (feasible value -1.018326006); dead (UB <= 0): True
+   split slot 2: max over cuts of certified UB = -1.010885452 at U=[1, 3, 4, 5] (feasible value -1.010885501); dead (UB <= 0): True
+   split slot 3: max over cuts of certified UB = -1.010885471 at U=[1, 2, 4, 5] (feasible value -1.010885503); dead (UB <= 0): True
+   split slot 4: max over cuts of certified UB = -1.010885459 at U=[0, 4] (feasible value -1.010886788); dead (UB <= 0): True
+   split slot 5: max over cuts of certified UB = -1.010885458 at U=[1, 2, 3, 4] (feasible value -1.010886788); dead (UB <= 0): True
+T-iii knet7: d=7, ends=42, balanced cuts=70 (anthropic rule)
+   split slot 0: max over cuts of certified UB = -1.809526614 at U=[3, 4, 5, 6] (feasible value -1.809526625); dead (UB <= 0): True
+   split slot 1: max over cuts of certified UB = -1.750955062 at U=[3, 4, 5, 6] (feasible value -1.750955276); dead (UB <= 0): True
+   split slot 2: max over cuts of certified UB = -1.671549714 at U=[3, 4, 5, 6] (feasible value -1.671549857); dead (UB <= 0): True
+   split slot 3: max over cuts of certified UB = -1.754976543 at U=[2, 4, 5, 6] (feasible value -1.754976553); dead (UB <= 0): True
+   split slot 4: max over cuts of certified UB = -1.805496191 at U=[2, 3, 5, 6] (feasible value -1.805496301); dead (UB <= 0): True
+   split slot 5: max over cuts of certified UB = -1.828828227 at U=[0, 1, 5] (feasible value -1.828828239); dead (UB <= 0): True
+   split slot 6: max over cuts of certified UB = -1.828828063 at U=[0, 1, 6] (feasible value -1.828828239); dead (UB <= 0): True
+T-iii knet8: d=8, ends=56, balanced cuts=182 (anthropic rule)
+   split slot 0: max over cuts of certified UB = -2.030886569 at U=[0, 1, 2] (feasible value -2.030887198); dead (UB <= 0): True
+   split slot 1: max over cuts of certified UB = -1.975256005 at U=[3, 4, 5, 6, 7] (feasible value -1.975256010); dead (UB <= 0): True
+   split slot 2: max over cuts of certified UB = -1.905063443 at U=[0, 1, 2] (feasible value -1.905063476); dead (UB <= 0): True
+   split slot 3: max over cuts of certified UB = -2.000361495 at U=[2, 4, 5, 6, 7] (feasible value -2.000362298); dead (UB <= 0): True
+   split slot 4: max over cuts of certified UB = -2.065977077 at U=[0, 1, 4] (feasible value -2.065977101); dead (UB <= 0): True
+   split slot 5: max over cuts of certified UB = -2.106678931 at U=[2, 3, 4, 6, 7] (feasible value -2.106679201); dead (UB <= 0): True
+   split slot 6: max over cuts of certified UB = -2.125805262 at U=[2, 3, 4, 5, 7] (feasible value -2.125805275); dead (UB <= 0): True
+   split slot 7: max over cuts of certified UB = -2.125805121 at U=[0, 1, 7] (feasible value -2.125805275); dead (UB <= 0): True

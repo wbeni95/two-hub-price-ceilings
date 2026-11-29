@@ -1,0 +1,16 @@
+identity d=5 k=2 m=3: E=1089/5 formula=1089/5 equal=True
+identity d=6 k=3 m=2: E=1218/5 formula=1218/5 equal=True
+identity d=7 k=3 m=4: E=1016/7 formula=1016/7 equal=True
+identity d=8 k=4 m=3: E=5300/7 formula=5300/7 equal=True
+identity d=9 k=5 m=2: E=4180/9 formula=4180/9 equal=True
+identity d=10 k=5 m=3: E=4480/9 formula=4480/9 equal=True
+graph d=8 e=12 Delta=3: min_C |A_C|^2*L2-scaled=2 bound=1296/7 (=185.14) ok=True
+graph d=10 e=15 Delta=3: min_C |A_C|^2*L2-scaled=9 bound=225 (=225.00) ok=True
+graph d=12 e=18 Delta=3: min_C |A_C|^2*L2-scaled=2 bound=2916/11 (=265.09) ok=True
+graph d=14 e=21 Delta=3: min_C |A_C|^2*L2-scaled=1 bound=3969/13 (=305.31) ok=True
+arith Delta=2: d-1 < 4 Delta^2 w^2 and X < 2 Delta^2 w^2 for w in (1,2,5,10,50,200): True
+arith Delta=3: d-1 < 4 Delta^2 w^2 and X < 2 Delta^2 w^2 for w in (1,2,5,10,50,200): True
+arith Delta=4: d-1 < 4 Delta^2 w^2 and X < 2 Delta^2 w^2 for w in (1,2,5,10,50,200): True
+arith Delta=8: d-1 < 4 Delta^2 w^2 and X < 2 Delta^2 w^2 for w in (1,2,5,10,50,200): True
+arith Delta=16: d-1 < 4 Delta^2 w^2 and X < 2 Delta^2 w^2 for w in (1,2,5,10,50,200): True
+ALL OK: True

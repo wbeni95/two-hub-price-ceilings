@@ -1,0 +1,11 @@
+Quasi-polynomial ceilings of the two-hub Euclidean-price template for arithmetic circuit lower bounds
+Copyright 2026 Benjamin Weisz
+
+Code (code/*.py) is licensed under the Apache License, Version 2.0: see LICENSE.
+
+The paper (paper/price_ceilings.tex, paper/price_ceilings.pdf), the recorded outputs (out/*.txt) and the documentation
+(RELEASE_NOTE.md, MANIFEST_SHA256.txt) are licensed under the Creative Commons Attribution 4.0 International license:
+see LICENSE-DATA.
+
+Short quotations from the works discussed in the paper are reproduced under the usual rules for scholarly quotation
+and remain the property of their authors.
