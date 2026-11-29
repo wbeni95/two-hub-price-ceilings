@@ -1,4 +1,5 @@
-# Release note — version 1.0.0 (2026-11-30)
+# Release note — version 1.0.1 (2026-11-29)
+Changes in 1.0.1 (2026-11-29): release date corrected to 2026-11-29 (the actual publication date); Zenodo metadata file `.zenodo.json` added. No change to any statement, proof, script or output.
 
 **Title.** Quasi-polynomial ceilings of the two-hub Euclidean-price template for arithmetic circuit lower bounds
 **Author.** Benjamin Weisz

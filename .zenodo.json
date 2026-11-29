@@ -1,0 +1,26 @@
+{
+  "title": "Quasi-polynomial ceilings of the two-hub Euclidean-price template for arithmetic circuit lower bounds",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.1",
+  "publication_date": "2026-11-29",
+  "description": "<p>Two recently announced proofs that VP &ne; VNP over every field (Anthropic, &ldquo;VP &ne; VNP over every field&rdquo;, in its flat case; OpenAI, &ldquo;Paths, trees and grids separate Valiant&rsquo;s hierarchy&rdquo;) share one core argument: a small circuit writes the coefficient tensor of a graph polynomial as a sum of terms of low rank across balanced cuts, each term is supplied through two hubs at sites of a Euclidean price, and the sum is paid for by a penalty proportional to the logarithm of the number of terms. This note isolates that argument as an explicit template and proves that it cannot give more than a quasi-polynomial lower bound: on the r&times;r grid with w = log<sub>2</sub> q it proves at most log<sub>2</sub> R &lt; w&radic;r with the published placement and log<sub>2</sub> R &lt; w<sup>2</sup> + w/5 with any Euclidean placement; for every graph with at least 25 vertices and maximum degree &Delta; and every Euclidean placement at most log<sub>2</sub> R &lt; 2&Delta;<sup>2</sup>w<sup>2</sup>, i.e. log<sub>2</sub> s &lt; 2(log<sub>2</sub> N<sub>var</sub>)<sup>2</sup> (the averaging step is stated informally in the OpenAI Hamiltonian-cycle paper, &sect;1.3); and the same order holds when terms share hubs, local labels and relayed indices. It also shows that one natural hub construction for &lsquo;split&rsquo; terms (circuits of formal degree one above the target) has negative saving for every term split at an interior slot of the grid configuration, with exact rational certificates for the 3&times;3 grid and for the complete-network configuration of the Anthropic flat case for 4 &le; k &le; 8; other treatments of such terms are not excluded. A section matches every assumption of the template to the exact lemmas of the two papers, with quotations, and lists what is not covered (in particular the non-Euclidean placements and the counting argument of the OpenAI paper on Hamiltonian cycles, and the contracting case of the Anthropic paper). The package contains the paper (LaTeX and PDF), exact-arithmetic scripts and their recorded outputs.</p><p>Nearly all of the text, proofs and code were produced by an AI system (Claude, by Anthropic) under the direction of Benjamin Weisz, who is responsible for the content. The work has not been peer reviewed, and no human has checked it yet. The paper and outputs are licensed CC BY 4.0; code is licensed Apache-2.0.</p>",
+  "creators": [
+    {"name": "Weisz, Benjamin"}
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "arithmetic circuit complexity",
+    "VP versus VNP",
+    "lower bounds",
+    "asymptotic spectrum of tensors",
+    "tensor prices",
+    "limits of lower-bound methods",
+    "certified computation"
+  ],
+  "related_identifiers": [
+    {"identifier": "https://github.com/anthropics/formal-math", "relation": "references", "scheme": "url"},
+    {"identifier": "https://github.com/openai/math", "relation": "references", "scheme": "url"},
+    {"identifier": "arXiv:1605.04207", "relation": "references", "scheme": "arxiv"}
+  ]
+}
